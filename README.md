@@ -3,9 +3,31 @@
 [![CI](https://github.com/PlatformStackPulse/tf-atom-eip-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-eip-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+Terraform atom that allocates a single AWS Elastic IP (EIP) in the VPC domain, labelled and tagged via the [tf-label](https://github.com/PlatformStackPulse/tf-label) convention.
 
-Terraform atom: AWS Elastic IP - allocates a static public IP address.
+## Features
+
+- Allocates one VPC-domain Elastic IP (`aws_eip` with `domain = "vpc"`).
+- Consistent naming and tagging through the tf-label `module.this` context (`namespace`, `stage`, `name`, `attributes`, …).
+- `enabled` toggle: set `enabled = false` to create no resources at all (all outputs become `null`).
+- Context chaining: pass `context = module.this.context` from a parent module to inherit labels.
+- Exposes the EIP `id`, `allocation_id`, and `public_ip` as outputs for downstream wiring (NAT gateway, EC2 association, DNS records).
+
+## Usage
+
+```hcl
+module "eip" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-eip-aws.git?ref=v1.0.0"
+
+  namespace = "eg"
+  stage     = "prod"
+  name      = "nat"
+}
+
+output "nat_eip_allocation_id" {
+  value = module.eip.allocation_id
+}
+```
 
 ## Module Documentation
 
@@ -66,3 +88,21 @@ Terraform atom: AWS Elastic IP - allocates a static public IP address.
 | <a name="output_id"></a> [id](#output\_id) | ID of the Elastic IP |
 | <a name="output_public_ip"></a> [public\_ip](#output\_public\_ip) | Public IP address |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests use a mock AWS provider (no real AWS calls) and assert on plan-known
+values only — the tf-label id/flags and resource counts, never computed EIP
+attributes.
+
+```bash
+# Unit tests (mock provider, offline)
+terraform init -backend=false
+terraform test -test-directory=tests/unit -verbose
+
+# or via the Makefile
+make test-unit
+
+# Integration tests (requires real AWS credentials)
+make test-integration
+```

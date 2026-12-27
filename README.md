@@ -23,7 +23,7 @@ Terraform atom that allocates a single AWS Elastic IP (EIP) in the VPC domain, l
 
 ```hcl
 module "eip" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-eip-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-eip-aws.git?ref=v1.2.1"
 
   namespace = "eg"
   stage     = "prod"
